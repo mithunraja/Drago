@@ -1,0 +1,6 @@
+// Categories screen styles. Native React Native styles remain in index.jsx.
+.categoriesPage { flex: 1; background: #ffffff; }
+.categoryGrid { padding: 16px; }
+.categoryCard { border-radius: 20px; overflow: hidden; background: #f0f5fa; }
+.categoryImage { width: 100%; height: 145px; }
+.categoryName { font-size: 17px; font-weight: 800; text-align: center; }

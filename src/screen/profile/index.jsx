@@ -1,4 +1,102 @@
-import React from 'react'; import {View,Text,TouchableOpacity} from 'react-native'; import Icon from 'react-native-vector-icons/Ionicons'; import AppHeader from '../../commonComponents/AppHeader'; import {COLORS} from '../../theme/colors';
+import React from 'react';
+import {
+  View,
+  Text,
+  Image,
+  ImageBackground,
+  TouchableOpacity,
+  StatusBar,
+  ScrollView,
+} from 'react-native';
+import {SafeAreaView} from 'react-native-safe-area-context';
+import Icon from 'react-native-vector-icons/Ionicons';
+import {COLORS} from '../../theme/colors';
 import styles from './style';
-const rows=[['receipt-outline','My Orders'],['heart-outline','Wishlist'],['person-outline','Account Details'],['location-outline','Shipping Address'],['card-outline','Payment Methods'],['notifications-outline','Notifications'],['help-circle-outline','Help & Support']];
-export default function ProfileScreen({navigation}){return <View style={styles.page}><AppHeader title="My Account"/><View style={styles.profile}><View style={styles.avatar}><Icon name="person" size={42} color="#fff"/></View><Text style={styles.name}>John Anderson</Text><Text style={styles.email}>john.anderson@email.com</Text></View><View style={styles.menu}>{rows.map(([icon,label])=><TouchableOpacity key={label} style={styles.row}><Icon name={icon} size={25} color={COLORS.navy}/><Text style={styles.label}>{label}</Text><Icon name="chevron-forward" size={22} color={COLORS.navy}/></TouchableOpacity>)}<TouchableOpacity style={styles.row} onPress={()=>navigation.navigate('Login')}><Icon name="log-out-outline" size={25} color={COLORS.red}/><Text style={[styles.label,styles.logoutLabel]}>Log Out</Text></TouchableOpacity></View></View>};
+
+const rows = [
+  {icon: 'receipt-outline', label: 'My Orders'},
+  {icon: 'heart-outline', label: 'Wishlist'},
+  {icon: 'person-outline', label: 'Account Details'},
+  {icon: 'location-outline', label: 'Shipping Address'},
+  {icon: 'card-outline', label: 'Payment Methods'},
+  {icon: 'notifications-outline', label: 'Notifications', notification: true},
+  {icon: 'help-circle-outline', label: 'Help & Support'},
+];
+
+export default function ProfileScreen({navigation}) {
+  return (
+    <SafeAreaView style={styles.safeArea} edges={['left', 'right']}>
+      <StatusBar
+        translucent
+        backgroundColor="transparent"
+        barStyle="light-content"
+      />
+
+      <View style={styles.page}>
+        <ScrollView
+          style={styles.scroll}
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={false}>
+          <ImageBackground
+            source={require('../../assets/images/profile/2.png')}
+            resizeMode="cover"
+            style={styles.profileBackground}>
+            <View style={styles.statusBarSpacer} />
+
+            <View style={styles.header}>
+              <TouchableOpacity
+                onPress={() => navigation.goBack()}
+                style={styles.backButton}
+                activeOpacity={0.75}
+                accessibilityRole="button"
+                accessibilityLabel="Go back">
+                <Icon name="chevron-back" size={38} color="#FFFFFF" />
+              </TouchableOpacity>
+              <Text style={styles.headerTitle}>My Account</Text>
+              <View style={styles.headerRightSpace} />
+            </View>
+
+            <View style={styles.profile}>
+              <Image
+                source={require('../../assets/images/profile/1.png')}
+                style={styles.avatar}
+                resizeMode="cover"
+              />
+              <Text style={styles.name}>John Anderson</Text>
+              <Text style={styles.email}>john.anderson@email.com</Text>
+            </View>
+          </ImageBackground>
+
+          <View style={styles.menu}>
+            {rows.map((item, index) => (
+              <TouchableOpacity
+                key={item.label}
+                style={[
+                  styles.row,
+                  index === rows.length - 1 && styles.lastMenuRow,
+                ]}
+                activeOpacity={0.7}
+                accessibilityRole="button"
+                accessibilityLabel={item.label}>
+                <Icon name={item.icon} size={30} color={COLORS.navy} />
+                <Text style={styles.label}>{item.label}</Text>
+                {item.notification ? <View style={styles.notificationDot} /> : null}
+                <Icon name="chevron-forward" size={30} color={COLORS.navy} />
+              </TouchableOpacity>
+            ))}
+
+            <TouchableOpacity
+              style={[styles.row, styles.logoutRow]}
+              onPress={() => navigation.navigate('Login')}
+              activeOpacity={0.7}
+              accessibilityRole="button"
+              accessibilityLabel="Log out">
+              <Icon name="log-out-outline" size={34} color="#EF2028" />
+              <Text style={[styles.label, styles.logoutLabel]}>Log Out</Text>
+            </TouchableOpacity>
+          </View>
+        </ScrollView>
+      </View>
+    </SafeAreaView>
+  );
+}

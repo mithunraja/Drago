@@ -34,7 +34,7 @@ src/
 │   ├── profile/
 │   │   ├── index.jsx
 │   │   └── style.module.scss
-│   ├── shop/
+│   ├── splash/\n│   │   └── index.jsx\n│   ├── shop/
 │   │   ├── index.jsx
 │   │   └── style.module.scss
 │   └── wishlist/

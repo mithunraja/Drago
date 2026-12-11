@@ -16,6 +16,18 @@ This is the DRAGO app project, customized from the uploaded React Native CLI sta
 - Centralized DRAGO color and typography tokens
 - Ionicons through `react-native-vector-icons`
 
+## Icon fonts
+
+The app uses Ionicons and Feather from `react-native-vector-icons`. Register the
+package fonts with the native projects by running:
+
+```sh
+npx react-native-asset
+```
+
+Rebuild the Android or iOS app after linking the fonts. Native modules are
+autolinked by React Native CLI; rerun `npx pod-install` on macOS if using CocoaPods.
+
 ## Important implementation notes
 - Checkout is currently a UI placeholder. A real payment flow requires backend/API credentials and a selected payment provider.
 - Login and registration currently navigate through the UI only; authentication is not connected.

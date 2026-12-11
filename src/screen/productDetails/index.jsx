@@ -1,3 +1,216 @@
-import React,{useState} from 'react'; import {View,Text,Image,ScrollView,StyleSheet,TouchableOpacity} from 'react-native'; import Icon from 'react-native-vector-icons/Ionicons'; import AppHeader from '../../commonComponents/AppHeader'; import PrimaryButton from '../../commonComponents/PrimaryButton'; import {PRODUCTS} from '../../data/products'; import {COLORS} from '../../theme/colors';
-export default function ProductDetailsScreen({route,navigation}){const p=route.params?.product||PRODUCTS[2];const [qty,setQty]=useState(1);return <View style={s.page}><AppHeader title="" onBack={()=>navigation.goBack()} rightIcon="heart-outline"/><ScrollView><Image source={p.image} style={s.image}/><View style={s.body}><Text style={s.name}>{p.name}</Text><Text style={s.price}>${p.price.toFixed(2)}</Text><Text style={s.rating}>★★★★★  <Text style={s.review}>(42 Reviews)</Text></Text><Text style={s.desc}>{p.description}</Text><Text style={s.label}>Rod Length</Text><View style={s.sizes}>{['6’0”','6’6”','7’0”','7’6”'].map((x,i)=><Text key={x} style={[s.size,i===1&&s.active]}>{x}</Text>)}</View><View style={s.qty}><Text style={s.label}>Qty</Text><TouchableOpacity onPress={()=>setQty(Math.max(1,qty-1))}><Icon name="remove-circle-outline" size={28}/></TouchableOpacity><Text style={s.qtyText}>{qty}</Text><TouchableOpacity onPress={()=>setQty(qty+1)}><Icon name="add-circle-outline" size={28}/></TouchableOpacity></View><PrimaryButton title="Add to Cart" onPress={()=>navigation.navigate('Cart',{product:p,qty})}/></View></ScrollView></View>}
-const s=StyleSheet.create({page:{flex:1,backgroundColor:'#fff'},image:{width:'100%',height:300,resizeMode:'contain',backgroundColor:'#EDF3F8'},body:{padding:22},name:{fontSize:27,fontWeight:'800',color:COLORS.ink},price:{fontSize:29,fontWeight:'800',color:'#111',marginTop:6},rating:{color:'#F2B500',fontSize:18,marginTop:12},review:{color:COLORS.ink,fontSize:14},desc:{fontSize:16,lineHeight:24,color:COLORS.ink,marginTop:16},label:{fontSize:18,fontWeight:'800',color:COLORS.ink,marginTop:22,marginBottom:10},sizes:{flexDirection:'row',justifyContent:'space-between'},size:{borderWidth:1,borderColor:COLORS.border,borderRadius:18,padding:12,color:COLORS.ink},active:{backgroundColor:COLORS.navy,color:'#fff'},qty:{flexDirection:'row',alignItems:'center',gap:18,marginVertical:22},qtyText:{fontSize:20,fontWeight:'700'}});
+import React, { useState } from 'react';
+import {
+  View,
+  Text,
+  Image,
+  ScrollView,
+  TouchableOpacity,
+  StatusBar,
+  Share,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import Icon from 'react-native-vector-icons/Ionicons';
+import { PRODUCTS } from '../../data/products';
+import styles from './style';
+
+const PRODUCT_IMAGES = [
+  require('../../assets/images/product-details/1.webp'),
+  require('../../assets/images/product-details/2.webp'),
+  require('../../assets/images/product-details/3.webp'),
+  require('../../assets/images/product-details/4.webp'),
+];
+
+const ROD_LENGTHS = ['6’0”', '6’6”', '7’0”', '7’6”'];
+
+export default function ProductDetailsScreen({ route, navigation }) {
+  const product = route.params?.product || PRODUCTS[2];
+  const [quantity, setQuantity] = useState(1);
+  const [selectedLength, setSelectedLength] = useState('6’6”');
+  const [selectedImage, setSelectedImage] = useState(0);
+  const [isFavorite, setIsFavorite] = useState(true);
+
+  const handleShare = async () => {
+    try {
+      await Share.share({
+        message: `${product.name} - $${Number(product.price).toFixed(2)}`,
+      });
+    } catch (error) {
+      // Keep the product screen usable if the native share sheet is unavailable.
+    }
+  };
+
+  return (
+    <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
+      <StatusBar
+        backgroundColor="#052F46"
+        barStyle="light-content"
+        translucent={false}
+      />
+
+      <View style={styles.page}>
+        <View style={styles.header}>
+          <TouchableOpacity
+            style={styles.headerButton}
+            activeOpacity={0.75}
+            onPress={() => navigation.goBack()}
+            accessibilityRole="button"
+            accessibilityLabel="Go back"
+          >
+            <Icon name="chevron-back" size={38} color="#FFFFFF" />
+          </TouchableOpacity>
+
+          <View style={styles.headerSpacer} />
+
+          <TouchableOpacity
+            style={styles.headerButton}
+            activeOpacity={0.75}
+            onPress={handleShare}
+            accessibilityRole="button"
+            accessibilityLabel="Share product"
+          >
+            <Icon name="share-outline" size={34} color="#FFFFFF" />
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.headerButton}
+            activeOpacity={0.75}
+            onPress={() => setIsFavorite(value => !value)}
+            accessibilityRole="button"
+            accessibilityLabel={
+              isFavorite ? 'Remove from wishlist' : 'Add to wishlist'
+            }
+          >
+            <Icon
+              name={isFavorite ? 'heart' : 'heart-outline'}
+              size={36}
+              color={isFavorite ? '#F32332' : '#FFFFFF'}
+            />
+          </TouchableOpacity>
+        </View>
+
+        <ScrollView
+          style={styles.scroll}
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={false}
+        >
+          <View style={styles.gallery}>
+            <View style={styles.mainImageFrame}>
+              <Image
+                source={PRODUCT_IMAGES[selectedImage]}
+                style={styles.mainImage}
+                resizeMode="contain"
+              />
+            </View>
+
+            <View style={styles.thumbnailRow}>
+              {PRODUCT_IMAGES.map((source, index) => (
+                <TouchableOpacity
+                  key={`product-image-${index}`}
+                  activeOpacity={0.8}
+                  onPress={() => setSelectedImage(index)}
+                  style={[
+                    styles.thumbnailFrame,
+                    selectedImage === index && styles.thumbnailSelected,
+                  ]}
+                >
+                  <Image
+                    source={source}
+                    style={styles.thumbnail}
+                    resizeMode="cover"
+                  />
+                </TouchableOpacity>
+              ))}
+            </View>
+          </View>
+
+          <View style={styles.body}>
+            <Text style={styles.name}>{product.name}</Text>
+            <Text style={styles.price}>
+              ${Number(product.price).toFixed(2)}
+            </Text>
+
+            <View style={styles.ratingRow}>
+              <Text style={styles.rating}>★ ★ ★ ★ </Text>
+              <Text style={styles.ratingMuted}>★</Text>
+              <Text style={styles.review}> (42 Reviews)</Text>
+            </View>
+
+            <Text style={styles.description}>
+              {product.description ||
+                'High-performance fishing rod designed for superior strength, sensitivity and control.'}
+            </Text>
+
+            <Text style={styles.sectionLabel}>Rod Length</Text>
+            <View style={styles.lengthRow}>
+              {ROD_LENGTHS.map(length => {
+                const selected = selectedLength === length;
+                return (
+                  <TouchableOpacity
+                    key={length}
+                    activeOpacity={0.8}
+                    onPress={() => setSelectedLength(length)}
+                    style={[
+                      styles.lengthOption,
+                      selected && styles.lengthOptionSelected,
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.lengthText,
+                        selected && styles.lengthTextSelected,
+                      ]}
+                    >
+                      {length}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+
+            <View style={styles.quantityRow}>
+              <Text style={styles.quantityLabel}>Qty</Text>
+              <View style={styles.quantityControl}>
+                <TouchableOpacity
+                  onPress={() => setQuantity(value => Math.max(1, value - 1))}
+                  style={styles.quantityButton}
+                  activeOpacity={0.7}
+                  accessibilityRole="button"
+                  accessibilityLabel="Decrease quantity"
+                >
+                  <Icon name="remove" size={25} color="#071B29" />
+                </TouchableOpacity>
+
+                <Text style={styles.quantityValue}>{quantity}</Text>
+
+                <TouchableOpacity
+                  onPress={() => setQuantity(value => value + 1)}
+                  style={styles.quantityButton}
+                  activeOpacity={0.7}
+                  accessibilityRole="button"
+                  accessibilityLabel="Increase quantity"
+                >
+                  <Icon name="add" size={27} color="#071B29" />
+                </TouchableOpacity>
+              </View>
+            </View>
+
+            <TouchableOpacity
+              style={styles.addToCartButton}
+              activeOpacity={0.85}
+              onPress={() =>
+                navigation.navigate('Cart', {
+                  product,
+                  qty: quantity,
+                  length: selectedLength,
+                })
+              }
+            >
+              <Icon name="cart-outline" size={34} color="#FFFFFF" />
+              <Text style={styles.addToCartText}>Add to Cart</Text>
+            </TouchableOpacity>
+          </View>
+        </ScrollView>
+      </View>
+    </SafeAreaView>
+  );
+}

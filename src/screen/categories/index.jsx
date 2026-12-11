@@ -24,7 +24,7 @@ function SkeletonCard({opacity}) {
   );
 }
 
-export default function CategoriesScreen() {
+export default function CategoriesScreen({navigation}) {
   const [categories, setCategories] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -90,7 +90,11 @@ export default function CategoriesScreen() {
   }, [isLoading, pulse]);
 
   const renderCategory = ({item}) => (
-    <View style={styles.card}>
+    <TouchableOpacity
+      style={styles.card}
+      onPress={() => navigation.navigate('CategoryType', {category: item})}
+      accessibilityRole="button"
+      accessibilityLabel={`View ${item.title} types`}>
       {item.categoryimage_full ? (
         <Image
           source={{uri: item.categoryimage_full}}
@@ -102,7 +106,7 @@ export default function CategoriesScreen() {
         <View style={styles.imagePlaceholder} />
       )}
       <Text style={styles.name}>{item.title}</Text>
-    </View>
+    </TouchableOpacity>
   );
 
   return (

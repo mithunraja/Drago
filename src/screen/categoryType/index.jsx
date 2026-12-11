@@ -1,0 +1,164 @@
+import React, {useCallback, useEffect, useRef, useState} from 'react';
+import {
+  Animated,
+  FlatList,
+  Image,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import AppHeader from '../../commonComponents/AppHeader';
+import api from '../../config/frontApi.config';
+import styles from './style';
+
+const SKELETON_TYPES = Array.from({length: 6}, (_, index) => ({
+  id: `skeleton-${index}`,
+}));
+
+function SkeletonCard({opacity}) {
+  return (
+    <View style={styles.card}>
+      <Animated.View style={[styles.skeletonImage, {opacity}]} />
+      <Animated.View style={[styles.skeletonName, {opacity}]} />
+    </View>
+  );
+}
+
+export default function CategoryTypeScreen({navigation, route}) {
+  const category = route?.params?.category;
+  const slug = category?.slug;
+  const [categoryTypes, setCategoryTypes] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [hasError, setHasError] = useState(false);
+  const pulse = useRef(new Animated.Value(0.35)).current;
+
+  const loadCategoryTypes = useCallback(
+    async (refresh = false) => {
+      if (!slug) {
+        console.error('Cannot load category types without a category slug.');
+        setHasError(true);
+        setIsLoading(false);
+        setIsRefreshing(false);
+        return;
+      }
+
+      if (refresh) {
+        setIsRefreshing(true);
+      } else {
+        setIsLoading(true);
+      }
+      setHasError(false);
+
+      try {
+        const response = await api.get(
+          `/categories/${encodeURIComponent(slug)}/types`,
+        );
+        if (
+          response.data?.status !== 'success' ||
+          !Array.isArray(response.data?.data)
+        ) {
+          throw new Error('Invalid category types response');
+        }
+
+        setCategoryTypes(response.data.data);
+      } catch (error) {
+        console.error('Failed to load category types:', error);
+        setHasError(true);
+      } finally {
+        if (refresh) {
+          setIsRefreshing(false);
+        } else {
+          setIsLoading(false);
+        }
+      }
+    },
+    [slug],
+  );
+
+  useEffect(() => {
+    loadCategoryTypes();
+  }, [loadCategoryTypes]);
+
+  useEffect(() => {
+    if (!isLoading) {
+      return undefined;
+    }
+
+    const animation = Animated.loop(
+      Animated.sequence([
+        Animated.timing(pulse, {
+          toValue: 1,
+          duration: 700,
+          useNativeDriver: true,
+        }),
+        Animated.timing(pulse, {
+          toValue: 0.35,
+          duration: 700,
+          useNativeDriver: true,
+        }),
+      ]),
+    );
+    animation.start();
+
+    return () => animation.stop();
+  }, [isLoading, pulse]);
+
+  const renderCategoryType = ({item}) => (
+    <View style={styles.card}>
+      {item.typeimage_full ? (
+        <Image
+          source={{uri: item.typeimage_full}}
+          style={styles.image}
+          resizeMode="cover"
+          accessibilityLabel={`${item.typename} category type`}
+        />
+      ) : (
+        <View style={styles.imagePlaceholder} />
+      )}
+      <Text style={styles.name}>{item.typename}</Text>
+    </View>
+  );
+
+  return (
+    <View style={styles.page}>
+      <AppHeader
+        title={category?.title ? `${category.title}` : 'Category Types'}
+        onBack={() => navigation.goBack()}
+        rightIcon="search-outline"
+      />
+      <FlatList
+        data={isLoading ? SKELETON_TYPES : categoryTypes}
+        numColumns={2}
+        keyExtractor={item => String(item.id)}
+        contentContainerStyle={styles.list}
+        columnWrapperStyle={styles.columnWrapper}
+        onRefresh={() => loadCategoryTypes(true)}
+        refreshing={isRefreshing}
+        renderItem={
+          isLoading
+            ? () => <SkeletonCard opacity={pulse} />
+            : renderCategoryType
+        }
+        ListEmptyComponent={
+          <View style={styles.emptyState}>
+            <Text style={styles.emptyText}>
+              {hasError
+                ? 'Unable to load category types.'
+                : 'No category types found.'}
+            </Text>
+            {hasError ? (
+              <TouchableOpacity
+                onPress={loadCategoryTypes}
+                style={styles.retryButton}
+                accessibilityRole="button">
+                <Text style={styles.retryText}>Try again</Text>
+              </TouchableOpacity>
+            ) : null}
+          </View>
+        }
+        showsVerticalScrollIndicator={false}
+      />
+    </View>
+  );
+}

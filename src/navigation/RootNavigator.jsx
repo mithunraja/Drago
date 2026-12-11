@@ -7,6 +7,7 @@ import SplashScreen from '../screen/splash';
 import HomeScreen from '../screen/home';
 import ShopScreen from '../screen/shop';
 import CategoriesScreen from '../screen/categories';
+import CategoryTypeScreen from '../screen/categoryType';
 import WishlistScreen from '../screen/wishlist';
 import ProfileScreen from '../screen/profile';
 import ProductDetailsScreen from '../screen/productDetails';
@@ -67,6 +68,7 @@ export default function RootNavigator() {
       <Stack.Screen name="Login" component={LoginScreen} />
       <Stack.Screen name="Register" component={RegisterScreen} />
       <Stack.Screen name="ProductDetails" component={ProductDetailsScreen} />
+      <Stack.Screen name="CategoryType" component={CategoryTypeScreen} />
       <Stack.Screen name="Cart" component={CartScreen} />
       <Stack.Screen name="Checkout" component={CheckoutScreen} />
     </Stack.Navigator>

@@ -21,6 +21,8 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     paddingBottom: 8,
     backgroundColor: '#FFFFFF',
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
   },
   profileBackground: {
     width: '100%',

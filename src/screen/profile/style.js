@@ -1,7 +1,7 @@
-import {StyleSheet, Dimensions, Platform, StatusBar} from 'react-native';
-import {COLORS} from '../../theme/colors';
+import { StyleSheet, Dimensions, Platform, StatusBar } from 'react-native';
+import { COLORS } from '../../theme/colors';
 
-const {height: SCREEN_HEIGHT} = Dimensions.get('window');
+const { height: SCREEN_HEIGHT } = Dimensions.get('window');
 const NAVY = '#04364D';
 
 const styles = StyleSheet.create({
@@ -29,7 +29,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   statusBarSpacer: {
-    height: Platform.OS === 'android' ? (StatusBar.currentHeight || 24) : 44,
+    height: Platform.OS === 'android' ? StatusBar.currentHeight || 24 : 44,
   },
   header: {
     height: 58,
@@ -85,8 +85,8 @@ const styles = StyleSheet.create({
     includeFontPadding: false,
   },
   menu: {
-    marginTop: -1,
-    marginHorizontal: 0,
+    marginTop: 10,
+    marginHorizontal: 10,
     paddingHorizontal: 28,
     paddingTop: 4,
     paddingBottom: 4,
@@ -97,12 +97,13 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   row: {
-    minHeight: 51,
+    // minHeight: 51,
     flexDirection: 'row',
     alignItems: 'center',
     borderBottomWidth: 1,
-    borderBottomColor: '#DCE7EE',
+    borderBottomColor: '#e1ebf1',
     columnGap: 22,
+    paddingVertical: 14,
   },
   lastMenuRow: {
     borderBottomWidth: 0,
